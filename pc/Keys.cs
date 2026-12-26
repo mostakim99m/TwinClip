@@ -29,6 +29,21 @@ namespace TwinClip
             SendInput((uint)l.Count, l.ToArray(), Marshal.SizeOf(typeof(INPUT)));
         }
 
+        /// Waits (at most ms) until the keys of a shortcut are let go.
+        public static void WaitKeysUp(Keys k, int ms)
+        {
+            var vks = new List<int> { (int)(k & Keys.KeyCode) };
+            if ((k & Keys.Alt) != 0) vks.Add(0x12); if ((k & Keys.Control) != 0) vks.Add(0x11); if ((k & Keys.Shift) != 0) vks.Add(0x10);
+            int end = Environment.TickCount + ms;
+            while (Environment.TickCount < end)
+            {
+                bool down = false;
+                foreach (int v in vks) if ((GetAsyncKeyState(v) & 0x8000) != 0) down = true;
+                if (!down) return;
+                System.Threading.Thread.Sleep(15);
+            }
+        }
+
         public static bool Register(IntPtr h, int id, Keys k)
         {
             UnregisterHotKey(h, id);

@@ -38,7 +38,9 @@ namespace TwinClip
             m.Renderer = new MenuLook();
             m.BackColor = Card;
             m.Font = F(14, false);
-            foreach (ToolStripItem it in m.Items) { it.ForeColor = it.Enabled ? Ink : Sub; it.BackColor = Card; it.Padding = new Padding(0, S(3), 0, S(3)); }
+            m.Padding = new Padding(S(4), S(6), S(4), S(6));
+            foreach (ToolStripItem it in m.Items) { it.ForeColor = it.Enabled ? Ink : Sub; it.BackColor = Card; it.Padding = new Padding(S(2), S(3), S(2), S(3)); }
+            if (m.IsHandleCreated) RoundMenu(m.Handle);
         }
 
         public static Color Hex(int v) { return Color.FromArgb(255, v >> 16 & 255, v >> 8 & 255, v & 255); }
@@ -101,6 +103,13 @@ namespace TwinClip
 
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
         public static void TitleBar(Form f) { try { int v = Dark ? 1 : 0; DwmSetWindowAttribute(f.Handle, 20, ref v, 4); } catch (Exception) { } }
+        /// Hides a window from the screen while it is drawn (no white flash).
+        public static void Cloak(IntPtr h, bool on) { try { int v = on ? 1 : 0; DwmSetWindowAttribute(h, 13, ref v, 4); } catch (Exception) { } }
+        /// Windows 11: small round corners and a border in the theme's line colour (ignored on Windows 10).
+        public static void RoundMenu(IntPtr h)
+        {
+            try { int v = 3; DwmSetWindowAttribute(h, 33, ref v, 4); v = Line.B << 16 | Line.G << 8 | Line.R; DwmSetWindowAttribute(h, 34, ref v, 4); } catch (Exception) { }
+        }
     }
 
     public sealed class Btn : Button
@@ -360,5 +369,55 @@ namespace TwinClip
             e.ArrowColor = Look.Sub;
             base.OnRenderArrow(e);
         }
+
+        // Windows draws the (round) border on Windows 11; a square one drawn here would show at the corners.
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        {
+            if (Environment.OSVersion.Version.Build < 22000) base.OnRenderToolStripBorder(e);
+        }
+
+        // the highlighted item as a rounded box
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            if (!e.Item.Selected || !e.Item.Enabled) return;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            Look.Fill(e.Graphics, new RectangleF(Look.S(2), 0, e.Item.Width - Look.S(4) - 1, e.Item.Height - 1), Look.S(5), Look.Hex(Look.Dark ? 0x21403b : 0xd7ebe6));
+        }
+    }
+
+    /// The About popup, like the other apps: icon, name, version, what it does, who made it.
+    public sealed class AboutForm : Form
+    {
+        public AboutForm(Icon icon, bool owned)
+        {
+            Text = "About TwinClip"; AutoScaleMode = AutoScaleMode.None;
+            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
+            ShowInTaskbar = !owned; TopMost = !owned;
+            StartPosition = owned ? FormStartPosition.CenterParent : FormStartPosition.CenterScreen;
+            ClientSize = new Size(Look.S(400), Look.S(236)); BackColor = Look.Bg; DoubleBuffered = true;
+            if (icon != null) Icon = icon;
+            var pic = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BackColor = Look.Bg };
+            pic.SetBounds(Look.S(24), Look.S(22), Look.S(52), Look.S(52));
+            if (icon != null) using (var big = new Icon(icon, 64, 64)) pic.Image = big.ToBitmap();
+            Controls.Add(pic);
+            Add("TwinClip", 22, true, Look.Ink, 92, 20, 280, 32);
+            Add("Version " + AppInfo.Version, 14, false, Look.Sub, 93, 52, 280, 22);
+            Add("Copy text between your Android phone and this PC: directly on the same Wi-Fi, over the internet when away.", 14, false, Look.Ink, 24, 92, 352, 44);
+            Add("Developed by Mostakim Alam", 15, true, Look.Main, 24, 146, 352, 24);
+            var ok = new Btn("OK", 15, true) { Face = Look.Main, ForeColor = Look.On, Radius = 18, DialogResult = DialogResult.OK };
+            ok.SetBounds(Look.S(296), Look.S(184), Look.S(80), Look.S(38));
+            Controls.Add(ok);
+            AcceptButton = ok; CancelButton = ok;
+        }
+
+        void Add(string t, float px, bool bold, Color c, float x, float y, float w, float h)
+        {
+            var l = new Label { Text = t, Font = Look.F(px, bold), ForeColor = c, BackColor = Look.Bg, UseMnemonic = false };
+            l.SetBounds(Look.S(x), Look.S(y), Look.S(w), Look.S(h));
+            Controls.Add(l);
+        }
+
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Look.TitleBar(this); Look.Cloak(Handle, true); }
+        protected override void OnShown(EventArgs e) { base.OnShown(e); Refresh(); Look.Cloak(Handle, false); }
     }
 }

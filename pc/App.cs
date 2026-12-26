@@ -47,7 +47,7 @@ namespace TwinClip
         readonly Timer copyWait = new Timer { Interval = 30 }, pasteWait = new Timer { Interval = 900 }, netWait = new Timer { Interval = 2500 }, minute = new Timer { Interval = 60000 };
         Link link; Route route; bool paused, quitting; string view = "home", query = ""; bool finding;
         HistoryList list; uint clipSeq; int copyTries; bool pasting; string bad = "";
-        Keys keyCopy, keyPaste; Btn waiting; int waitingId;
+        Keys keyCopy, keyPaste; Btn waiting; int waitingId; string lastSent; int lastSentAt;
 
         sealed class Smooth : Panel { public Smooth() { DoubleBuffered = true; } }
 
@@ -67,7 +67,8 @@ namespace TwinClip
             tray.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) Open(); };
             // The items are made before Windows opens the menu (on the right button going down): filled in while
             // opening, the menu was measured empty and opened below the pointer instead of above it.
-            var menu = new ContextMenuStrip();
+            var menu = new ContextMenuStrip { ShowImageMargin = false };
+            menu.HandleCreated += delegate { Look.RoundMenu(menu.Handle); };
             Action fill = delegate
             {
                 menu.Items.Clear();
@@ -75,7 +76,7 @@ namespace TwinClip
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Open TwinClip", null, delegate { Open(); });
                 menu.Items.Add(paused ? "Resume" : "Pause", null, delegate { Pause(); });
-                menu.Items.Add("About TwinClip", null, delegate { Open(); Go("about"); });
+                menu.Items.Add("About TwinClip", null, delegate { ShowAbout(); });
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Quit", null, delegate { Quit(); });
                 Look.ThemeMenu(menu);
@@ -163,9 +164,13 @@ namespace TwinClip
         void StartCopy()
         {
             if (paused) { Toast.Pop("TwinClip is paused", "", Look.Ground(Route.Off)); return; }
+            if (copyWait.Enabled) return;   // still busy with the last press
+            // Ctrl+C is sent once the shortcut's keys are let go: sent while Alt and C were still held, some apps
+            // copied nothing (and the text already on the clipboard went again) or saw the keys twice.
+            Native.WaitKeysUp(keyCopy, 800);
             clipSeq = Native.GetClipboardSequenceNumber(); copyTries = 0;
             Native.Ctrl('C');
-            copyWait.Stop(); copyWait.Start();
+            copyWait.Start();
         }
 
         void CopyTick(object o, EventArgs e)
@@ -176,9 +181,13 @@ namespace TwinClip
                 return;
             }
             copyWait.Stop();
+            Thread.Sleep(40);   // some apps fill the clipboard in steps
             string t = GetClip();
-            if (string.IsNullOrEmpty(t)) Toast.Pop("There is no text to send here", "", Look.Ground(Route.Off));
-            else SendText(t);
+            if (string.IsNullOrEmpty(t)) { Toast.Pop("There is no text to send here", "", Look.Ground(Route.Off)); return; }
+            // the same text twice within a few seconds is one press seen twice
+            if (t == lastSent && Environment.TickCount - lastSentAt < 3000) return;
+            lastSent = t; lastSentAt = Environment.TickCount;
+            SendText(t);
         }
 
         bool SendText(string t)
@@ -216,7 +225,13 @@ namespace TwinClip
 
         // ---------- window ----------
 
-        public void Open() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); }
+        public void Open()
+        {
+            // Painted while hidden from the screen (DWM cloak), then shown: no white flash on start or from the tray.
+            if (!Visible) { Look.Cloak(Handle, true); Show(); Refresh(); Look.Cloak(Handle, false); }
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Activate();
+        }
         void Quit() { quitting = true; tray.Visible = false; if (link != null) link.Stop(); Close(); Application.Exit(); }
         void Pause() { paused = !paused; if (paused) { if (link != null) link.Stop(); link = null; route = Route.Off; } else Connect(); Rebuild(); }
 
@@ -247,7 +262,7 @@ namespace TwinClip
             list = null; waiting = null;
             head = Add(page, new Smooth { BackColor = Look.Bg, Tag = view }, 0, 0, page.ClientSize.Width, 72);
             head.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
-            if (view == "home") Home(); else if (view == "pair") Pair(); else if (view == "about") About(); else Settings();
+            if (view == "home") Home(); else if (view == "pair") Pair(); else Settings();
             ResumeLayout(true);
         }
 
@@ -267,7 +282,7 @@ namespace TwinClip
         void Title(string t)
         {
             Icon0(head, "back", "Back", delegate { Go("home"); }).Left = Look.S(16);
-            Say(head, t, 20, true, 68, 21, Look.S(300), 32, Look.Ink);
+            Say(head, t, 20, true, 68, 21, Look.S(180), 32, Look.Ink);
         }
 
         void Home()
@@ -373,7 +388,7 @@ namespace TwinClip
             Title("Settings");
             var ab = Add(head, new Btn("About", 15, true) { Face = Look.Card, ForeColor = Look.Ink, Radius = 20 }, 0, 16, Look.S(82), 40);
             ab.Left = head.Width - Look.S(16) - ab.Width; ab.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            ab.Click += delegate { Go("about"); };
+            ab.Click += delegate { ShowAbout(); };
             Card(72, 146);
             Row("Theme");
             string[] v = { "system", "light", "dark" }, n = { "System", "Light", "Dark" };
@@ -422,21 +437,13 @@ namespace TwinClip
             Say(page, "Pinned texts stay when the history is cleared daily.", 14, false, 16, 598, PageW, 24, Look.Sub);
         }
 
-        void About()
+        bool aboutOpen;
+        void ShowAbout()
         {
-            Title("About");
-            int w = PageW;
-            var logo = Add(page, new Smooth { BackColor = Look.Bg }, 0, 96, Look.S(88), 88);
-            logo.Left = (page.ClientSize.Width - logo.Width) / 2; logo.Anchor = AnchorStyles.Top;
-            logo.Paint += (o, e) =>
-            {
-                if (Icon == null) return;
-                using (var big = new Icon(Icon, 256, 256)) e.Graphics.DrawIcon(big, new Rectangle(0, 0, logo.Width, logo.Height));
-            };
-            Say(page, "TwinClip", 26, true, 16, 200, w, 40, Look.Ink).TextAlign = ContentAlignment.MiddleCenter;
-            Say(page, "Version " + AppInfo.Version, 15, false, 16, 242, w, 26, Look.Sub).TextAlign = ContentAlignment.MiddleCenter;
-            Say(page, "Copy text between your Android phone and this PC: directly on the same Wi-Fi, over the internet when away.", 15, false, 32, 290, w - Look.S(32), 70, Look.Ink).TextAlign = ContentAlignment.TopCenter;
-            Say(page, "Developed by Mostakim Alam", 16, true, 16, 378, w, 30, Look.Main).TextAlign = ContentAlignment.MiddleCenter;
+            if (aboutOpen) return;
+            aboutOpen = true;
+            try { using (var f = new AboutForm(Icon, Visible)) f.ShowDialog(Visible ? this : null); }
+            finally { aboutOpen = false; }
         }
 
         void NewCode()
