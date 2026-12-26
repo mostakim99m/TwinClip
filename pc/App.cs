@@ -47,7 +47,7 @@ namespace TwinClip
         readonly Timer copyWait = new Timer { Interval = 30 }, pasteWait = new Timer { Interval = 900 }, netWait = new Timer { Interval = 2500 }, minute = new Timer { Interval = 60000 };
         Link link; Route route; bool paused, quitting; string view = "home", query = ""; bool finding;
         HistoryList list; uint clipSeq; int copyTries; bool pasting; string bad = "";
-        Keys keyCopy, keyPaste; Btn waiting; int waitingId;
+        Keys keyCopy, keyPaste; Btn waiting; int waitingId; Crypto crypto; string cryptoCode;
 
         sealed class Smooth : Panel { public Smooth() { DoubleBuffered = true; } }
 
@@ -97,6 +97,7 @@ namespace TwinClip
             SystemEvents.PowerModeChanged += (o, e) => { if (e.Mode == PowerModes.Resume) Ui(delegate { netWait.Stop(); netWait.Start(); }); };
             SystemEvents.UserPreferenceChanged += (o, e) => { if (e.Category == UserPreferenceCategory.General && store.Theme == "system") Ui(Rebuild); };
 
+            Toast.Quiet = !store.On("alert", true);
             if (!store.On("paired", false)) view = "pair";
             HandleCreated += delegate { Look.TitleBar(this); RegisterKeys(); };
             RegisterDefaults(); Connect(); Rebuild();
@@ -115,7 +116,10 @@ namespace TwinClip
             if (link != null) link.Stop();
             route = Route.Off;
             if (paused) return;
-            var l = new Link(new Crypto(store.Code), RelayNow(), store.Get("phone", ""));
+            // The key comes from the pairing code through 100,000 rounds of PBKDF2 (about a second): made once per
+            // code, not on every Resume, which froze the window for that long.
+            if (crypto == null || cryptoCode != store.Code) { crypto = new Crypto(store.Code); cryptoCode = store.Code; }
+            var l = new Link(crypto, RelayNow(), store.Get("phone", ""));
             link = l;
             l.Status += r => Ui(delegate
             {
@@ -129,10 +133,10 @@ namespace TwinClip
             {
                 store.Add(t, true);
                 SetClip(t);
-                if (store.On("alert", true)) Toast.Pop("New text from your phone", t, Look.Ground(route));
+                Toast.Pop("New text from your phone", t, Look.Ground(route));
                 Fill();
             });
-            l.Delivered += t => Ui(delegate { if (store.On("alert", true)) Toast.Pop("Delivered to your phone", t, Look.Ground(route)); });
+            l.Delivered += t => Ui(delegate { Toast.Pop("Delivered to your phone", t, Look.Ground(route)); });
             l.Reply += t => Ui(delegate { if (pasting) Paste(t); });
             l.Start();
         }
@@ -424,7 +428,7 @@ namespace TwinClip
 
             Card(380, 146);
             Flip("Clear history after 24 hours", "clear", true, store.Trim);
-            Flip("Show notifications", "alert", true, delegate { });
+            Flip("Show popups", "alert", true, delegate { Toast.Quiet = !store.On("alert", true); });
             var auto = Switch("Start with Windows", AutoStart);
             auto.CheckedChanged += delegate { AutoStart = auto.Checked; };
 

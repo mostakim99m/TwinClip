@@ -315,7 +315,9 @@ namespace TwinClip
         static Toast now;
         readonly Timer t = new Timer { Interval = 2600 };
         readonly string head, body;
-        public static void Pop(string head, string body, Color ground) { if (now != null && !now.IsDisposed) now.Close(); now = new Toast(head, body, ground); now.Show(); }
+        /// Settings › Show popups off: only problems (red) still pop up.
+        public static bool Quiet;
+        public static void Pop(string head, string body, Color ground) { if (Quiet && ground.ToArgb() != Look.Hex(0xb3261e).ToArgb()) return; if (now != null && !now.IsDisposed) now.Close(); now = new Toast(head, body, ground); now.Show(); }
         Toast(string h, string b, Color c)
         {
             head = h; body = (b ?? "").Replace("\r", " ").Replace("\n", " ");
