@@ -47,7 +47,7 @@ namespace TwinClip
         readonly Timer copyWait = new Timer { Interval = 30 }, pasteWait = new Timer { Interval = 900 }, netWait = new Timer { Interval = 2500 }, minute = new Timer { Interval = 60000 };
         Link link; Route route; bool paused, quitting; string view = "home", query = ""; bool finding;
         HistoryList list; uint clipSeq; int copyTries; bool pasting; string bad = "";
-        Keys keyCopy, keyPaste; Btn waiting; int waitingId; string lastSent; int lastSentAt;
+        Keys keyCopy, keyPaste; Btn waiting; int waitingId;
 
         sealed class Smooth : Panel { public Smooth() { DoubleBuffered = true; } }
 
@@ -187,9 +187,9 @@ namespace TwinClip
             Thread.Sleep(40);   // some apps fill the clipboard in steps
             string t = GetClip();
             if (string.IsNullOrEmpty(t)) { Toast.Pop("There is no text to send here", "", Look.Ground(Route.Off)); return; }
-            // the same text twice within a few seconds is one press seen twice
-            if (t == lastSent && Environment.TickCount - lastSentAt < 3000) return;
-            lastSent = t; lastSentAt = Environment.TickCount;
+            // The phone already has it when it is the newest text either way (sent from here or come from the phone).
+            Item newest = null; foreach (var i in store.Items) if (newest == null || i.At > newest.At) newest = i;
+            if (newest != null && newest.Text == t) { Toast.Pop("Already on your phone", t, Look.Ground(route)); return; }
             SendText(t);
         }
 

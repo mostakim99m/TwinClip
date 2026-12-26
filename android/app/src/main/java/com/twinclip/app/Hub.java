@@ -158,6 +158,8 @@ final class Hub {
         if (t == null || t.trim().isEmpty()) { say("There is no text to send"); return false; }
         if (t.length() > MAX) { say("That text is too long. The limit is 200,000 characters."); return false; }
         if (!paired()) { say("Connect your PC first"); return false; }
+        // the PC already has it when it is the newest text either way (sent from here or come from the PC)
+        if (!items.isEmpty() && items.get(0).text.equals(t)) { say("Already on your PC"); return true; }
         add(t, true);
         lastSend = System.currentTimeMillis();
         if (link != null) link.sendText(t); else { early.add(t); LinkService.start(app); connect(); }
