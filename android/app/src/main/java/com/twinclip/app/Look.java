@@ -123,7 +123,11 @@ final class Look {
         if (!dark && !darkTop) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         a.getWindow().getDecorView().setSystemUiVisibility(f);
         root.setOnApplyWindowInsetsListener((v, i) -> {
-            on.size(i.getSystemWindowInsetTop(), i.getSystemWindowInsetBottom());
+            int bottom = i.getSystemWindowInsetBottom();
+            // the keyboard counts as well, so a field being typed in is not covered by it
+            if (android.os.Build.VERSION.SDK_INT >= 30)
+                bottom = Math.max(bottom, i.getInsets(android.view.WindowInsets.Type.ime() | android.view.WindowInsets.Type.navigationBars()).bottom);
+            on.size(i.getSystemWindowInsetTop(), bottom);
             return i.consumeSystemWindowInsets();
         });
     }

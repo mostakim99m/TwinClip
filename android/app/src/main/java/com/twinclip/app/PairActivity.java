@@ -70,7 +70,11 @@ public class PairActivity extends Activity implements SurfaceHolder.Callback, Ca
         s.setBackgroundColor(blue);
         s.addView(col);
         setContentView(s);
-        Look.edges(this, s, true, (t, bot) -> col.setPadding(g, t + g, g, bot + g));
+        Look.edges(this, s, true, (t, bot) -> {
+            col.setPadding(g, t + g, g, bot + g);
+            if (code.hasFocus()) s.post(() -> s.smoothScrollTo(0, col.getHeight()));   // keyboard opened: show the field and Connect
+        });
+        code.setOnFocusChangeListener((v, has) -> { if (has) s.postDelayed(() -> s.smoothScrollTo(0, col.getHeight()), 350); });
     }
 
     private void askCamera() {
