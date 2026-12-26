@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -80,7 +80,7 @@ final class Link {
     }
 
     private void thread(String n, Runnable r) {
-        Thread t = new Thread(r, "setu-" + n);
+        Thread t = new Thread(r, "twinclip-" + n);
         t.setDaemon(true);
         t.start();
     }
@@ -216,8 +216,8 @@ final class Link {
                 udp = new DatagramSocket(null);
                 udp.setReuseAddress(true);
                 udp.bind(new InetSocketAddress(udpPort));
-                byte[] ask = ("SETU1?" + crypto.lanTag).getBytes(StandardCharsets.US_ASCII);
-                byte[] tell = ("SETU1!" + crypto.lanTag + tcpPort).getBytes(StandardCharsets.US_ASCII);
+                byte[] ask = ("TWC1?" + crypto.lanTag).getBytes(StandardCharsets.US_ASCII);
+                byte[] tell = ("TWC1!" + crypto.lanTag + tcpPort).getBytes(StandardCharsets.US_ASCII);
                 byte[] buf = new byte[256];
                 while (run) {
                     DatagramPacket p = new DatagramPacket(buf, buf.length);

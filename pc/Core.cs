@@ -9,7 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace Setu
+namespace TwinClip
 {
     /// Keys come from the pairing code. AES-256-CBC, then HMAC-SHA256 over everything.
     public sealed class Crypto
@@ -37,7 +37,7 @@ namespace Setu
         public Crypto(string code)
         {
             byte[] k;
-            using (var d = new Rfc2898DeriveBytes(Encoding.ASCII.GetBytes(Normalize(code)), Encoding.ASCII.GetBytes("setu-v1-salt"), 100000, HashAlgorithmName.SHA256))
+            using (var d = new Rfc2898DeriveBytes(Encoding.ASCII.GetBytes(Normalize(code)), Encoding.ASCII.GetBytes("twinclip-v1-salt"), 100000, HashAlgorithmName.SHA256))
                 k = d.GetBytes(80);
             Buffer.BlockCopy(k, 0, enc, 0, 32);
             Buffer.BlockCopy(k, 32, mac, 0, 32);
@@ -245,8 +245,8 @@ namespace Setu
 
         void Broadcast(List<string> found)
         {
-            byte[] ask = Encoding.ASCII.GetBytes("SETU1?" + crypto.LanTag);
-            string head = "SETU1!" + crypto.LanTag;
+            byte[] ask = Encoding.ASCII.GetBytes("TWC1?" + crypto.LanTag);
+            string head = "TWC1!" + crypto.LanTag;
             using (var u = new UdpClient(new IPEndPoint(IPAddress.Any, 0)))
             {
                 u.EnableBroadcast = true;

@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -33,7 +33,7 @@ final class Hub {
     static void init(Context c) {
         if (app != null) return;
         app = c.getApplicationContext();
-        prefs = app.getSharedPreferences("setu", Context.MODE_PRIVATE);
+        prefs = app.getSharedPreferences("twinclip", Context.MODE_PRIVATE);
         try {
             JSONArray a = new JSONArray(prefs.getString("items", "[]"));
             for (int i = 0; i < a.length(); i++) {
@@ -87,11 +87,11 @@ final class Hub {
                 ui(() -> {
                     add(t, false);
                     setClip(t);
-                    if (on("alert", true)) SetuService.arrived(t);
+                    if (on("alert", true)) LinkService.arrived(t);
                 });
             }
             public void onWant() { ui(() -> Overlay.readClip(app, t -> { if (link != null) link.reply(t); })); }
-            public void onStatus(int r) { ui(() -> { route = r; refresh(); SetuService.update(); }); }
+            public void onStatus(int r) { ui(() -> { route = r; refresh(); LinkService.update(); }); }
             public void onRelay(String u) {
                 ui(() -> {
                     if (u.equals(prefs.getString("relay", "")) || !u.startsWith("https://")) return;
@@ -139,7 +139,7 @@ final class Hub {
         SharedPreferences.Editor e = prefs.edit().putString("code", Crypto.normalize(code));
         if (relay.startsWith("https://")) e.putString("relay", relay);
         e.apply();
-        SetuService.start(app);
+        LinkService.start(app);
         connect();
         shareShortcut();
     }
@@ -148,7 +148,7 @@ final class Hub {
         disconnect();
         early.clear();
         prefs.edit().remove("code").apply();
-        SetuService.stop(app);
+        LinkService.stop(app);
         shareShortcut();
     }
 
@@ -160,7 +160,7 @@ final class Hub {
         if (!paired()) { say("Connect your PC first"); return false; }
         add(t, true);
         lastSend = System.currentTimeMillis();
-        if (link != null) link.sendText(t); else { early.add(t); SetuService.start(app); connect(); }
+        if (link != null) link.sendText(t); else { early.add(t); LinkService.start(app); connect(); }
         if (route == Link.OFF) say("It will be sent when your PC connects");
         return true;
     }
@@ -208,7 +208,7 @@ final class Hub {
             android.content.pm.ShortcutManager sm = app.getSystemService(android.content.pm.ShortcutManager.class);
             if (!paired()) { sm.removeAllDynamicShortcuts(); return; }
             java.util.Set<String> cat = new java.util.HashSet<>();
-            cat.add("com.setu.app.category.SEND_TO_PC");
+            cat.add("com.twinclip.app.category.SEND_TO_PC");
             android.content.pm.ShortcutInfo.Builder b = new android.content.pm.ShortcutInfo.Builder(app, "pc")
                     .setShortLabel("My PC").setLongLabel("Send to my PC")
                     .setIcon(android.graphics.drawable.Icon.createWithResource(app, R.drawable.ic_launcher))

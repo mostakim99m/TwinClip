@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Setu
+namespace TwinClip
 {
     /// Minimal QR encoder: byte mode, error level L, versions 1 to 6 (up to 134 bytes).
     public static class Qr

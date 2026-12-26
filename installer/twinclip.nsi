@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 
 !define APP      "TwinClip"
 !ifndef VERSION
-  !define VERSION "2.1"  ; the GitHub workflow passes /DVERSION from the VERSION file
+  !define VERSION "2.2"  ; the GitHub workflow passes /DVERSION from the VERSION file
 !endif
 !define EXE      "TwinClip.exe"
 !define UNKEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\TwinClip"
@@ -62,7 +62,7 @@ SectionEnd
 
 Section "Uninstall"
   nsExec::Exec 'taskkill /F /IM ${EXE}'
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Setu"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "TwinClip"
   Delete "$SMPROGRAMS\${APP}.lnk"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNKEY}"

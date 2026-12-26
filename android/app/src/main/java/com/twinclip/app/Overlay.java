@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.content.Context;
 import android.graphics.PixelFormat;

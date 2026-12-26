@@ -33,10 +33,10 @@ Needed once, and only for use away from the same Wi-Fi. It runs on Cloudflare's 
 
 1. Open a free account at dash.cloudflare.com.
 2. Go to **Workers & Pages > Create application > Import a repository** and choose this repository.
-3. Set the project name to `setu-relay` and the root directory to `relay`, then **Save and Deploy**.
-4. Put the address you get (`https://setu-relay.….workers.dev`) in TwinClip's Settings on the PC and press Save. The phone gets it by itself while connected.
+3. Set the project name to `twinclip-relay` and the root directory to `relay`, then **Save and Deploy**.
+4. Put the address you get (`https://twinclip-relay.….workers.dev`) in TwinClip's Settings on the PC and press Save. The phone gets it by itself while connected.
 
-Opening the address in a browser shows `setu relay ok` when it works.
+Opening the address in a browser shows `twinclip relay ok` when it works.
 
 ## Security
 
@@ -47,8 +47,6 @@ The pairing code makes the AES-256 and HMAC-SHA256 keys, which stay on the two d
 - Alt+C and Alt+V do not work inside programs that run as administrator. Windows blocks that.
 - Copying on the phone alone does not send. Use the tile, **Send to PC** in the text selection menu, or Share. With the extra permission in Settings, Alt+V also tries to read the phone's clipboard. That part is experimental.
 - Up to 200,000 characters at a time. Text only.
-
-The app was first called Setu, so some internal names still say so. Changing them would break updates and pairing.
 
 ---
 

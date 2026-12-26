@@ -1,4 +1,4 @@
-name = "setu-relay"
+name = "twinclip-relay"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 

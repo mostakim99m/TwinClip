@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -23,7 +23,7 @@ final class Crypto {
 
     Crypto(String code) throws Exception {
         PBEKeySpec spec = new PBEKeySpec(normalize(code).toCharArray(),
-                "setu-v1-salt".getBytes(StandardCharsets.US_ASCII), 100000, 640);
+                "twinclip-v1-salt".getBytes(StandardCharsets.US_ASCII), 100000, 640);
         byte[] k = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
         enc = new SecretKeySpec(k, 0, 32, "AES");
         mac = new SecretKeySpec(k, 32, 32, "HmacSHA256");

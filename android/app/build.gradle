@@ -5,10 +5,10 @@ def appVersion = rootProject.file("../VERSION").text.trim()
 def (vMajor, vMinor) = appVersion.tokenize(".").collect { it.toInteger() }
 
 android {
-    namespace "com.setu.app"
+    namespace "com.twinclip.app"
     compileSdk 35
     defaultConfig {
-        applicationId "com.setu.app"
+        applicationId "com.twinclip.app"
         minSdk 26
         targetSdk 35
         versionCode vMajor * 100 + vMinor * 10

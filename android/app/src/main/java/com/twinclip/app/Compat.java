@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

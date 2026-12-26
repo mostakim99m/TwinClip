@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
         super.onResume();
         if (!theme.equals(Hub.prefs.getString("theme", "system"))) { recreate(); return; }
         Hub.screen = this::show;
-        if (Hub.paired()) { SetuService.start(this); Hub.poke(); Hub.shareShortcut(); }
+        if (Hub.paired()) { LinkService.start(this); Hub.poke(); Hub.shareShortcut(); }
         if (Hub.paired()) About.firstRun(this);   // after pairing, not behind the pairing screen
         Hub.trim();
         show();

@@ -13,7 +13,7 @@ using Timer = System.Windows.Forms.Timer;
 [assembly: AssemblyTitle("TwinClip")]
 [assembly: AssemblyProduct("TwinClip")]
 
-namespace Setu
+namespace TwinClip
 {
     static class Program
     {
@@ -21,14 +21,14 @@ namespace Setu
         static void Main(string[] args)
         {
             bool first;
-            using (var one = new Mutex(true, "Setu.One", out first))
-            using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Setu.Show"))
+            using (var one = new Mutex(true, "TwinClip.One", out first))
+            using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, "TwinClip.Show"))
             {
                 if (!first) { show.Set(); return; }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 using (var g = Graphics.FromHwnd(IntPtr.Zero)) Look.K = g.DpiX / 96f;
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Setu");
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TwinClip");
                 var f = new MainForm(new Store(dir));
                 IntPtr h = f.Handle; // hotkeys need a window even while it is hidden
                 new Thread(delegate () { while (true) { show.WaitOne(); try { f.BeginInvoke((Action)f.Open); } catch (Exception) { return; } } }) { IsBackground = true }.Start();
@@ -336,7 +336,7 @@ namespace Setu
             Title("Connect your phone");
             int w = PageW;
             Say(page, "Open TwinClip on your phone, tap Scan QR code and point it here.", 16, false, 16, 76, w, 50, Look.Sub);
-            var m = Qr.Make("SETU1;" + Crypto.Normalize(store.Code) + ";" + (RelayNow().Length <= 100 ? RelayNow() : ""));
+            var m = Qr.Make("TWC1;" + Crypto.Normalize(store.Code) + ";" + (RelayNow().Length <= 100 ? RelayNow() : ""));
             var box = Add(page, new Smooth { BackColor = Look.Bg }, 0, 138, Look.S(300), 300);
             box.Left = (page.ClientSize.Width - box.Width) / 2; box.Anchor = AnchorStyles.Top;
             box.Paint += (o, e) =>
@@ -383,7 +383,7 @@ namespace Setu
             Card(226, 146);
             Flip("Use the internet when away", "net", true, delegate { if (link != null) link.SetRelay(RelayNow()); });
             Say(card, "Relay address", 14, false, 18, 50, Look.S(200), 24, Look.Sub).BackColor = Look.Card;
-            var f = Add(card, new Field("https://setu-relay.your-name.workers.dev") { BackColor = Look.Card, Fill = Look.Bg, Radius = 18 }, 14, 78, card.Width - Look.S(28 + 82), 46);
+            var f = Add(card, new Field("https://twinclip-relay.your-name.workers.dev") { BackColor = Look.Card, Fill = Look.Bg, Radius = 18 }, 14, 78, card.Width - Look.S(28 + 82), 46);
             f.Box.BackColor = Look.Bg; f.Box.Text = store.Relay; f.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
             var save = Add(card, new Btn("Save", 15, true) { Radius = 18, Under = Look.Card, Face = Look.Main, ForeColor = Look.On }, 0, 78, Look.S(74), 46);
             save.Left = card.Width - Look.S(14) - save.Width; save.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -483,8 +483,8 @@ namespace Setu
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         static bool AutoStart
         {
-            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Setu") != null; } catch (Exception) { return false; } }
-            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) if (value) k.SetValue("Setu", "\"" + Application.ExecutablePath + "\" -tray"); else k.DeleteValue("Setu", false); } catch (Exception) { } }
+            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("TwinClip") != null; } catch (Exception) { return false; } }
+            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) if (value) k.SetValue("TwinClip", "\"" + Application.ExecutablePath + "\" -tray"); else k.DeleteValue("TwinClip", false); } catch (Exception) { } }
         }
     }
 }

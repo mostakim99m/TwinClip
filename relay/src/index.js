@@ -1,4 +1,4 @@
-// Setu relay. It passes sealed messages between the two devices in a room.
+// TwinClip relay. It passes sealed messages between the two devices in a room.
 // It has no key, so it cannot read them, and it stores nothing.
 import { DurableObject } from "cloudflare:workers";
 
@@ -8,7 +8,7 @@ const MAX_SOCKETS = 4;
 export default {
   async fetch(req, env) {
     const m = new URL(req.url).pathname.match(/^\/r\/([0-9a-f]{32})$/);
-    if (!m) return new Response("setu relay ok");
+    if (!m) return new Response("twinclip relay ok");
     if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
     return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
   },

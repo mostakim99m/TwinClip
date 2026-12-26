@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -18,8 +18,8 @@ import android.os.IBinder;
 import android.os.SystemClock;
 
 /** Keeps the connection alive while the app is not on screen. */
-public class SetuService extends Service {
-    private static SetuService me;
+public class LinkService extends Service {
+    private static LinkService me;
     private WifiManager.MulticastLock lock;
     private ConnectivityManager.NetworkCallback net;
     private BroadcastReceiver screen;
@@ -28,15 +28,15 @@ public class SetuService extends Service {
     static void start(Context c) {
         if (me != null) return;
         // Android refuses this from the background; the connection still runs while the app is open.
-        try { Compat.startService(c, new Intent(c, SetuService.class)); } catch (Exception ignored) { }
+        try { Compat.startService(c, new Intent(c, LinkService.class)); } catch (Exception ignored) { }
     }
 
-    static void stop(Context c) { c.stopService(new Intent(c, SetuService.class)); }
+    static void stop(Context c) { c.stopService(new Intent(c, LinkService.class)); }
 
     static void update() { if (me != null) Compat.manager(me).notify(1, me.ongoing()); }
 
     static void arrived(String t) {
-        Notification n = Compat.builder(Hub.app, "text").setSmallIcon(R.drawable.ic_setu).setContentTitle("New text from your PC")
+        Notification n = Compat.builder(Hub.app, "text").setSmallIcon(R.drawable.ic_twinclip).setContentTitle("New text from your PC")
                 .setContentText(t.length() > 200 ? t.substring(0, 200) : t).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open(MainActivity.class)).build();
         Compat.manager(Hub.app).notify(2, n);
@@ -48,7 +48,7 @@ public class SetuService extends Service {
 
     private Notification ongoing() {
         int r = Hub.route;
-        return Compat.builder(this, "link").setSmallIcon(R.drawable.ic_setu).setOngoing(true).setShowWhen(false)
+        return Compat.builder(this, "link").setSmallIcon(R.drawable.ic_twinclip).setOngoing(true).setShowWhen(false)
                 .setContentTitle(r == Link.LAN ? "PC connected on the same Wi-Fi" : r == Link.NET ? "PC connected over the internet" : "PC not connected")
                 .setContentIntent(open(MainActivity.class))
                 .addAction(new Notification.Action.Builder(null, "Send copied text", open(ClipActivity.class)).build()).build();
@@ -60,7 +60,7 @@ public class SetuService extends Service {
         Compat.channels(this);
         Compat.foreground(this, 1, ongoing());
         // Without this many phones drop the PC's "who is there" broadcast.
-        lock = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("setu");
+        lock = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("twinclip");
         lock.setReferenceCounted(false);
         lock.acquire();
         net = new ConnectivityManager.NetworkCallback() {

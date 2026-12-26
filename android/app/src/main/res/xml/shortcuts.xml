@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- "My PC" in the top row of the share sheet: a sharing shortcut published by Hub.shareShortcut (Android 10+). -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-    <share-target android:targetClass="com.setu.app.ClipActivity">
+    <share-target android:targetClass="com.twinclip.app.ClipActivity">
         <data android:mimeType="text/plain"/>
-        <category android:name="com.setu.app.category.SEND_TO_PC"/>
+        <category android:name="com.twinclip.app.category.SEND_TO_PC"/>
     </share-target>
 </shortcuts>

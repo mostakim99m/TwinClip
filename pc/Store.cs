@@ -4,11 +4,11 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Setu
+namespace TwinClip
 {
     public sealed class Item { public string Text; public bool FromPhone, Pinned; public long At; }
 
-    /// Settings and history, encrypted for this Windows user, in %AppData%\Setu.
+    /// Settings and history, encrypted for this Windows user, in %AppData%\TwinClip.
     public sealed class Store
     {
         readonly string dir;

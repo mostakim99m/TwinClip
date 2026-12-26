@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;

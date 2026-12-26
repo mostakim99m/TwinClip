@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -9,8 +9,8 @@ public class WakeReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         Hub.init(c);
         if (!Hub.paired()) return;
-        SetuService.start(c);
-        SetuService.alarm(c);
+        LinkService.start(c);
+        LinkService.alarm(c);
         Hub.trim();
         Hub.poke();
     }

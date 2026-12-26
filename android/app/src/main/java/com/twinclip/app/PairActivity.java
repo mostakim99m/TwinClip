@@ -1,4 +1,4 @@
-package com.setu.app;
+package com.twinclip.app;
 
 import android.app.Activity;
 import android.content.pm.PackageManager;
@@ -133,7 +133,7 @@ public class PairActivity extends Activity implements SurfaceHolder.Callback, Ca
                 String t = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(
                         new PlanarYUVLuminanceSource(data, z.width, z.height, 0, 0, z.width, z.height, false)))).getText();
                 String[] p = t.split(";", 3);
-                if (p.length == 3 && p[0].equals("SETU1") && p[1].length() == 16) runOnUiThread(() -> finishWith(p[1], p[2]));
+                if (p.length == 3 && p[0].equals("TWC1") && p[1].length() == 16) runOnUiThread(() -> finishWith(p[1], p[2]));
                 else runOnUiThread(() -> hint.setText("That is not a TwinClip code. Point at the one TwinClip shows on your PC."));
             } catch (Exception none) { /* no code in this frame */ }
             busy = false;
