@@ -65,17 +65,23 @@ namespace TwinClip
 
             tray.Icon = Icon ?? SystemIcons.Application; tray.Visible = true;
             tray.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) Open(); };
+            // The items are made before Windows opens the menu (on the right button going down): filled in while
+            // opening, the menu was measured empty and opened below the pointer instead of above it.
             var menu = new ContextMenuStrip();
-            menu.Opening += delegate
+            Action fill = delegate
             {
                 menu.Items.Clear();
                 menu.Items.Add(StatusText()).Enabled = false;
+                menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Open TwinClip", null, delegate { Open(); });
                 menu.Items.Add(paused ? "Resume" : "Pause", null, delegate { Pause(); });
                 menu.Items.Add("About TwinClip", null, delegate { Open(); Go("about"); });
+                menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Quit", null, delegate { Quit(); });
+                Look.ThemeMenu(menu);
             };
-            menu.Items.Add("-");
+            fill();
+            tray.MouseDown += (o, e) => { if (e.Button == MouseButtons.Right) fill(); };
             tray.ContextMenuStrip = menu;
 
             copyWait.Tick += CopyTick;

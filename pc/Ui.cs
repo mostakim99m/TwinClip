@@ -32,6 +32,15 @@ namespace TwinClip
             catch (Exception) { return false; }
         }
 
+        /// Menus (the tray menu) in the app's colours, light or dark.
+        public static void ThemeMenu(ToolStrip m)
+        {
+            m.Renderer = new MenuLook();
+            m.BackColor = Card;
+            m.Font = F(14, false);
+            foreach (ToolStripItem it in m.Items) { it.ForeColor = it.Enabled ? Ink : Sub; it.BackColor = Card; it.Padding = new Padding(0, S(3), 0, S(3)); }
+        }
+
         public static Color Hex(int v) { return Color.FromArgb(255, v >> 16 & 255, v >> 8 & 255, v & 255); }
         /// Teal on Wi-Fi, orange over the internet, grey when the phone is away.
         public static Color Dot(Route r) { return r == Route.Lan ? Main : Hex(r == Route.Net ? (Dark ? 0xff9d5c : 0xb04a0c) : (Dark ? 0x7d918d : 0x7a8c88)); }
@@ -317,6 +326,39 @@ namespace TwinClip
             var one = TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter;
             Look.Text(e.Graphics, head, Look.F(16, true), new Rectangle(Look.S(18), Look.S(body.Length > 0 ? 12 : 14), Width - Look.S(36), Look.S(28)), Color.White, one);
             if (body.Length > 0) Look.Text(e.Graphics, body, Look.F(15, false), new Rectangle(Look.S(18), Look.S(44), Width - Look.S(36), Look.S(26)), Color.White, one);
+        }
+    }
+
+    class MenuColors : ProfessionalColorTable
+    {
+        static Color Hot { get { return Look.Hex(Look.Dark ? 0x21403b : 0xd7ebe6); } }
+        public override Color ToolStripDropDownBackground { get { return Look.Card; } }
+        public override Color ImageMarginGradientBegin { get { return Look.Card; } }
+        public override Color ImageMarginGradientMiddle { get { return Look.Card; } }
+        public override Color ImageMarginGradientEnd { get { return Look.Card; } }
+        public override Color MenuItemSelected { get { return Hot; } }
+        public override Color MenuItemSelectedGradientBegin { get { return Hot; } }
+        public override Color MenuItemSelectedGradientEnd { get { return Hot; } }
+        public override Color MenuItemBorder { get { return Hot; } }
+        public override Color MenuBorder { get { return Look.Line; } }
+        public override Color SeparatorDark { get { return Look.Line; } }
+        public override Color SeparatorLight { get { return Look.Line; } }
+    }
+
+    class MenuLook : ToolStripProfessionalRenderer
+    {
+        public MenuLook() : base(new MenuColors()) { RoundedEdges = false; }
+
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = e.Item.Enabled ? Look.Ink : Look.Sub;
+            base.OnRenderItemText(e);
+        }
+
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+        {
+            e.ArrowColor = Look.Sub;
+            base.OnRenderArrow(e);
         }
     }
 }

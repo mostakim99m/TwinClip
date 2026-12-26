@@ -5,7 +5,7 @@ SetCompressor /SOLID lzma
 
 !define APP      "TwinClip"
 !ifndef VERSION
-  !define VERSION "2.3"  ; the GitHub workflow passes /DVERSION from the VERSION file
+  !define VERSION "2.4"  ; the GitHub workflow passes /DVERSION from the VERSION file
 !endif
 !define EXE      "TwinClip.exe"
 !define UNKEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\TwinClip"
