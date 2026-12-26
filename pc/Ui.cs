@@ -388,6 +388,39 @@ namespace TwinClip
         }
     }
 
+    /// A yes / no question in the app's colours (the Windows message box stayed light in the dark theme).
+    public sealed class AskForm : Form
+    {
+        public static bool Ask(Form owner, string title, string text, string yes, bool danger)
+        {
+            using (var f = new AskForm(owner, title, text, yes, danger)) return f.ShowDialog(owner) == DialogResult.OK;
+        }
+
+        AskForm(Form owner, string title, string text, string yes, bool danger)
+        {
+            Text = title; AutoScaleMode = AutoScaleMode.None;
+            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            ClientSize = new Size(Look.S(380), Look.S(168)); BackColor = Look.Bg; DoubleBuffered = true;
+            if (owner != null && owner.Icon != null) Icon = owner.Icon;
+            StartPosition = FormStartPosition.Manual;
+            Rectangle over = owner != null && owner.Visible ? owner.Bounds : Screen.PrimaryScreen.WorkingArea;
+            Location = new Point(over.X + (over.Width - Width) / 2, over.Y + (over.Height - Height) / 2);
+            var h = new Label { Text = title, Font = Look.F(18, true), ForeColor = Look.Ink, BackColor = Look.Bg, UseMnemonic = false };
+            h.SetBounds(Look.S(24), Look.S(20), Look.S(332), Look.S(30));
+            var b = new Label { Text = text, Font = Look.F(14, false), ForeColor = Look.Sub, BackColor = Look.Bg, UseMnemonic = false };
+            b.SetBounds(Look.S(24), Look.S(56), Look.S(332), Look.S(44));
+            var ok = new Btn(yes, 15, true) { Face = danger ? Look.Danger : Look.Main, ForeColor = Look.Dark ? Look.On : Color.White, Radius = 18, DialogResult = DialogResult.OK };
+            ok.SetBounds(Look.S(256), Look.S(114), Look.S(100), Look.S(38));
+            var no = new Btn("Cancel", 15, true) { Face = Look.Card, ForeColor = Look.Ink, Radius = 18, DialogResult = DialogResult.Cancel };
+            no.SetBounds(Look.S(146), Look.S(114), Look.S(100), Look.S(38));
+            Controls.AddRange(new Control[] { h, b, ok, no });
+            AcceptButton = ok; CancelButton = no;
+        }
+
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Look.TitleBar(this); Look.Cloak(Handle, true); }
+        protected override void OnShown(EventArgs e) { base.OnShown(e); ActiveControl = null; Refresh(); Look.Cloak(Handle, false); }
+    }
+
     /// The About popup, like the other apps: icon, name, version, what it does, who made it.
     public sealed class AboutForm : Form
     {

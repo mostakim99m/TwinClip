@@ -457,13 +457,13 @@ namespace TwinClip
 
         void NewCode()
         {
-            if (MessageBox.Show(this, "The phone you use now will stop working until you scan the new code.", "Make a new code?", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            if (!AskForm.Ask(this, "Make a new code?", "The phone you use now will stop working until you scan the new code.", "New code", false)) return;
             store.Code = Crypto.NewCode(); store.Set("paired", "0"); store.Set("phone", ""); Connect(); Go("pair");
         }
 
         void Wipe()
         {
-            if (MessageBox.Show(this, "This deletes every text, including pinned ones.", "Clear history?", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            if (!AskForm.Ask(this, "Clear history?", "This deletes every text, including pinned ones.", "Clear", true)) return;
             store.Items.Clear(); store.SaveItems();
         }
 
