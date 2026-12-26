@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TwinClip</string>
+    <string name="send_to">Send to PC</string>
+    <string name="tile">Send to PC</string>
+</resources>

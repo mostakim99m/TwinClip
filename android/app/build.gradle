@@ -1,0 +1,35 @@
+plugins { id "com.android.application" }
+
+// One version for both apps, in VERSION at the top of the repository (two parts: 2.1, 2.2 ... 2.9, 3.0).
+def appVersion = rootProject.file("../VERSION").text.trim()
+def (vMajor, vMinor) = appVersion.tokenize(".").collect { it.toInteger() }
+
+android {
+    namespace "com.setu.app"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.setu.app"
+        minSdk 26
+        targetSdk 35
+        versionCode vMajor * 100 + vMinor * 10
+        versionName appVersion
+    }
+    // The signing key is never in the repository: the build gets it from the repository secrets
+    // (SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD).
+    signingConfigs {
+        own {
+            def ks = System.getenv("SIGNING_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes { release { signingConfig System.getenv("SIGNING_KEYSTORE") ? signingConfigs.own : signingConfigs.debug; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies { implementation "com.google.zxing:core:3.4.1" }
