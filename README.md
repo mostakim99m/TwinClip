@@ -16,8 +16,6 @@ Get the newest files from **[Releases](../../releases/latest)**:
 
 Every push to `main` builds both apps on GitHub Actions and publishes a release for the version in `VERSION` (two parts: 2.1, 2.2 … 2.9, 3.0). Only the last 5 releases are kept.
 
-The Android signing key is not in the repository. Add these four repository secrets (**Settings › Secrets and variables › Actions**): `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. Without them the build still runs with a debug key, but nothing is released.
-
 To build the PC app yourself, run `pc\build.bat`. It uses the C# compiler that ships with Windows (.NET Framework 4.8), so no SDK is needed.
 
 ## Connect

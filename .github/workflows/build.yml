@@ -2,14 +2,14 @@
 #   TwinClip-x.y.apk                 Android
 #   TwinClip-Setup-x.y.exe           Windows installer
 #   TwinClip-Portable-x.y.zip        Windows, unzip and run
-# The Android signing key comes from the repository secrets (never from the repository):
-#   SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD
+# The Android signing key comes from the repository secrets (never from the repository).
 # Without them the build still runs (debug key) so the code is checked, but nothing is released.
 name: Build
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]   # text-only changes need no new build
   workflow_dispatch:
 
 concurrency:
