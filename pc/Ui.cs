@@ -39,7 +39,7 @@ namespace TwinClip
             m.BackColor = Card;
             m.Font = F(14, false);
             m.Padding = new Padding(S(4), S(6), S(4), S(6));
-            foreach (ToolStripItem it in m.Items) { it.ForeColor = it.Enabled ? Ink : Sub; it.BackColor = Card; it.Padding = new Padding(S(2), S(3), S(2), S(3)); }
+            foreach (ToolStripItem it in m.Items) { it.ForeColor = it.Tag is Color ? (Color)it.Tag : it.Enabled ? Ink : Sub; it.BackColor = Card; it.Padding = new Padding(S(2), S(3), S(2), S(3)); }
             if (m.IsHandleCreated) RoundMenu(m.Handle);
         }
 
@@ -360,7 +360,8 @@ namespace TwinClip
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? Look.Ink : Look.Sub;
+            e.TextColor = e.Item.Tag is Color ? (Color)e.Item.Tag : e.Item.Enabled ? Look.Ink : Look.Sub;
+            if (e.Item.Tag is Color) e.TextFont = Look.F(14, true);
             base.OnRenderItemText(e);
         }
 
@@ -388,13 +389,16 @@ namespace TwinClip
     /// The About popup, like the other apps: icon, name, version, what it does, who made it.
     public sealed class AboutForm : Form
     {
-        public AboutForm(Icon icon, bool owned)
+        public AboutForm(Icon icon, Rectangle over, bool owned)
         {
             Text = "About TwinClip"; AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
             ShowInTaskbar = !owned; TopMost = !owned;
-            StartPosition = owned ? FormStartPosition.CenterParent : FormStartPosition.CenterScreen;
             ClientSize = new Size(Look.S(400), Look.S(236)); BackColor = Look.Bg; DoubleBuffered = true;
+            // placed by hand in the middle of the window, or of the screen with the tray: CenterScreen put it
+            // at the top left when the main window was hidden
+            StartPosition = FormStartPosition.Manual;
+            Location = new Point(over.X + (over.Width - Width) / 2, over.Y + (over.Height - Height) / 2);
             if (icon != null) Icon = icon;
             var pic = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BackColor = Look.Bg };
             pic.SetBounds(Look.S(24), Look.S(22), Look.S(52), Look.S(52));

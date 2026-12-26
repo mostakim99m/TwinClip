@@ -72,7 +72,10 @@ namespace TwinClip
             Action fill = delegate
             {
                 menu.Items.Clear();
-                menu.Items.Add(StatusText()).Enabled = false;
+                var st = menu.Items.Add(TrayStatus());
+                st.Enabled = false;
+                // the status in its route colour (teal on Wi-Fi, orange over the internet), bright text otherwise
+                st.Tag = route != Route.Off && !paused ? Look.Dot(route) : Look.Ink;
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("Open TwinClip", null, delegate { Open(); });
                 menu.Items.Add(paused ? "Resume" : "Pause", null, delegate { Pause(); });
@@ -245,6 +248,7 @@ namespace TwinClip
             base.OnFormClosing(e);
         }
 
+        string TrayStatus() { return paused ? "Paused" : route == Route.Lan ? "Connected (Wi-Fi)" : route == Route.Net ? "Connected (internet)" : store.On("paired", false) ? "Not connected" : "Not set up yet"; }
         string StatusText() { return paused ? "Paused" : route == Route.Lan ? "Connected on the same Wi-Fi" : route == Route.Net ? "Connected over the internet" : store.On("paired", false) ? "Not connected" : "Not set up yet"; }
 
         string draft = "";
@@ -442,7 +446,8 @@ namespace TwinClip
         {
             if (aboutOpen) return;
             aboutOpen = true;
-            try { using (var f = new AboutForm(Icon, Visible)) f.ShowDialog(Visible ? this : null); }
+            bool owned = Visible && WindowState != FormWindowState.Minimized;
+            try { using (var f = new AboutForm(Icon, owned ? Bounds : Screen.FromPoint(Cursor.Position).WorkingArea, owned)) f.ShowDialog(owned ? this : null); }
             finally { aboutOpen = false; }
         }
 
