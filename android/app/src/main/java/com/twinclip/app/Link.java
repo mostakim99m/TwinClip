@@ -111,8 +111,6 @@ final class Link {
         synchronized (wake) { retry = 0; wake.notifyAll(); }
     }
 
-    boolean relayOpen() { return ws != null; }
-
     void dropLan() {
         Conn c = lan;
         if (c != null) c.close();
