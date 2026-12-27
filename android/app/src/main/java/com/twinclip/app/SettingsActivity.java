@@ -166,7 +166,7 @@ public class SettingsActivity extends Activity {
         s.setChecked(Hub.on(key, true));
         s.setContentDescription(t);
         int[][] st = {{android.R.attr.state_checked}, {}};
-        s.setThumbTintList(new ColorStateList(st, new int[]{Look.fill, Look.c(0x9fb0ac)}));
+        s.setThumbTintList(new ColorStateList(st, new int[]{Look.main, Look.c(0x9fb0ac)}));
         s.setTrackTintList(new ColorStateList(st, new int[]{Look.fill, Look.sub}));
         s.setOnCheckedChangeListener((x, on) -> { Hub.set(key, on); then.run(); });
         add(t, note, s);

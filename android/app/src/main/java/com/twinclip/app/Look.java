@@ -38,8 +38,8 @@ final class Look {
         on = c(dark ? 0x05201b : 0xffffff);
         hero = c(dark ? 0x0f5a4f : 0x00695c);
         danger = c(dark ? 0xff9d94 : 0xb3261e);
-        fill = c(dark ? 0x17806f : 0x00695c);
-        onFill = c(0xffffff);
+        fill = c(dark ? 0x14463f : 0x00695c);   // dark: a dim tint with the light accent, like the other apps
+        onFill = dark ? main : c(0xffffff);
     }
 
     static int c(int rgb) { return 0xff000000 | rgb; }

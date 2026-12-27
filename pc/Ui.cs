@@ -26,7 +26,7 @@ namespace TwinClip
             Ink = Hex(Dark ? 0xe6f2ef : 0x0f2421); Sub = Hex(Dark ? 0x9db8b3 : 0x466660); Line = Hex(Dark ? 0x263836 : 0xd9e6e3);
             Main = Hex(Dark ? 0x4fd6bd : 0x00695c); On = Hex(Dark ? 0x05201b : 0xffffff); Hero = Hex(Dark ? 0x0f5a4f : 0x00695c);
             Danger = Hex(Dark ? 0xff9d94 : 0xb3261e);
-            Solid = Hex(Dark ? 0x17806f : 0x00695c); OnSolid = Color.White;
+            Solid = Hex(Dark ? 0x14463f : 0x00695c); OnSolid = Dark ? Main : Color.White;   // dark: a dim tint with the light accent, like the other apps
         }
 
         static bool SystemDark()
@@ -168,7 +168,7 @@ namespace TwinClip
             float h = Look.S(28), w = Look.S(50), y = (Height - h) / 2;
             Look.Fill(g, new RectangleF(1, y, w, h), h / 2, Checked ? Look.Solid : Look.Hex(0x788a86));
             float d = Look.S(20), pad = Look.S(4);
-            using (var b = new SolidBrush(Color.White)) g.FillEllipse(b, Checked ? w - d - pad + 1 : pad + 1, y + pad, d, d);
+            using (var b = new SolidBrush(Checked ? Look.OnSolid : Color.White)) g.FillEllipse(b, Checked ? w - d - pad + 1 : pad + 1, y + pad, d, d);
             if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, ClientRectangle);
         }
     }
