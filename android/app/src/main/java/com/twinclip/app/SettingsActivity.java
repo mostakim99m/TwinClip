@@ -86,7 +86,7 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < 3; i++) {
             final String val = v[i];
             boolean on = Hub.prefs.getString("theme", "system").equals(val);
-            th.addView(Look.button(this, n[i], on ? Look.main : Look.bg, on ? Look.on : Look.ink, 0, x -> {
+            th.addView(Look.button(this, n[i], on ? Look.fill : Look.bg, on ? Look.onFill : Look.ink, 0, x -> {
                 Hub.prefs.edit().putString("theme", val).apply();
                 recreate();
             }), Look.lp(this, 0, 48, 1, i == 0 ? 0 : 6, 0, 0, 0));
@@ -166,8 +166,8 @@ public class SettingsActivity extends Activity {
         s.setChecked(Hub.on(key, true));
         s.setContentDescription(t);
         int[][] st = {{android.R.attr.state_checked}, {}};
-        s.setThumbTintList(new ColorStateList(st, new int[]{Look.main, Look.c(0x9fb0ac)}));
-        s.setTrackTintList(new ColorStateList(st, new int[]{Look.main, Look.sub}));
+        s.setThumbTintList(new ColorStateList(st, new int[]{Look.fill, Look.c(0x9fb0ac)}));
+        s.setTrackTintList(new ColorStateList(st, new int[]{Look.fill, Look.sub}));
         s.setOnCheckedChangeListener((x, on) -> { Hub.set(key, on); then.run(); });
         add(t, note, s);
     }

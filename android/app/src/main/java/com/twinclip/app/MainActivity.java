@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         msg.setBackground(null);
         msg.setMaxLines(5);
         send.addView(msg, Look.lp(this, 0, -2, 1, 0, 0, 0, 0));
-        send.addView(Look.icon(this, R.drawable.ic_send, "Send to PC", Look.main, Look.on, v -> send()), Look.lp(this, 52, 52, 0, 4, 0, 0, 0));
+        send.addView(Look.icon(this, R.drawable.ic_send, "Send to PC", Look.fill, Look.onFill, v -> send()), Look.lp(this, 52, 52, 0, 4, 0, 0, 0));
         page.addView(send, Look.lp(this, -1, -2, 0, 16, 8, 16, 14));
 
         setContentView(page);
@@ -188,7 +188,7 @@ public class MainActivity extends Activity {
             t.setPadding(p, p, p, p);
             t.setBackground(Look.box(this, Look.card, 0, 24));
             rows.addView(t, Look.lp(this, -1, -2, 0, 0, 0, 0, 10));
-            if (!setUp) rows.addView(Look.button(this, "Scan QR code", Look.main, Look.on, 0, v -> startActivity(new Intent(this, PairActivity.class))), Look.lp(this, -1, 54, 0, 0, 0, 0, 0));
+            if (!setUp) rows.addView(Look.button(this, "Scan QR code", Look.fill, Look.onFill, 0, v -> startActivity(new Intent(this, PairActivity.class))), Look.lp(this, -1, 54, 0, 0, 0, 0, 0));
             return;
         }
         for (int n = 0; n < l.size(); n++) rows.addView(card(l.get(n), large && n == 0), Look.lp(this, -1, -2, 0, 0, 0, 0, 10));

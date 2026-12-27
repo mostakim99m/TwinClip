@@ -14,6 +14,8 @@ namespace TwinClip
         public static float K = 1;
         public static string Face = "Nirmala UI"; // has both English and Bangla letters
         public static Color Bg, Card, Ink, Sub, Line, Main, On, Hero, Danger;
+        /// Filled buttons and on/off states: a deeper accent with white text, calm in dark mode too (Main stays for accent text).
+        public static Color Solid, OnSolid;
 
         public static int S(float v) { return (int)Math.Round(v * K); }
 
@@ -24,6 +26,7 @@ namespace TwinClip
             Ink = Hex(Dark ? 0xe6f2ef : 0x0f2421); Sub = Hex(Dark ? 0x9db8b3 : 0x466660); Line = Hex(Dark ? 0x263836 : 0xd9e6e3);
             Main = Hex(Dark ? 0x4fd6bd : 0x00695c); On = Hex(Dark ? 0x05201b : 0xffffff); Hero = Hex(Dark ? 0x0f5a4f : 0x00695c);
             Danger = Hex(Dark ? 0xff9d94 : 0xb3261e);
+            Solid = Hex(Dark ? 0x17806f : 0x00695c); OnSolid = Color.White;
         }
 
         static bool SystemDark()
@@ -163,9 +166,9 @@ namespace TwinClip
         {
             var g = e.Graphics; g.Clear(BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
             float h = Look.S(28), w = Look.S(50), y = (Height - h) / 2;
-            Look.Fill(g, new RectangleF(1, y, w, h), h / 2, Checked ? Look.Main : Look.Hex(0x788a86));
+            Look.Fill(g, new RectangleF(1, y, w, h), h / 2, Checked ? Look.Solid : Look.Hex(0x788a86));
             float d = Look.S(20), pad = Look.S(4);
-            using (var b = new SolidBrush(Checked ? Look.On : Color.White)) g.FillEllipse(b, Checked ? w - d - pad + 1 : pad + 1, y + pad, d, d);
+            using (var b = new SolidBrush(Color.White)) g.FillEllipse(b, Checked ? w - d - pad + 1 : pad + 1, y + pad, d, d);
             if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, ClientRectangle);
         }
     }
@@ -409,7 +412,7 @@ namespace TwinClip
             h.SetBounds(Look.S(24), Look.S(20), Look.S(332), Look.S(30));
             var b = new Label { Text = text, Font = Look.F(14, false), ForeColor = Look.Sub, BackColor = Look.Bg, UseMnemonic = false };
             b.SetBounds(Look.S(24), Look.S(56), Look.S(332), Look.S(44));
-            var ok = new Btn(yes, 15, true) { Face = danger ? Look.Danger : Look.Main, ForeColor = Look.Dark ? Look.On : Color.White, Radius = 18, DialogResult = DialogResult.OK };
+            var ok = new Btn(yes, 15, true) { Face = danger ? Look.Danger : Look.Solid, ForeColor = danger && Look.Dark ? Look.On : Look.OnSolid, Radius = 18, DialogResult = DialogResult.OK };
             ok.SetBounds(Look.S(256), Look.S(114), Look.S(100), Look.S(38));
             var no = new Btn("Cancel", 15, true) { Face = Look.Card, ForeColor = Look.Ink, Radius = 18, DialogResult = DialogResult.Cancel };
             no.SetBounds(Look.S(146), Look.S(114), Look.S(100), Look.S(38));
@@ -443,7 +446,7 @@ namespace TwinClip
             Add("Version " + AppInfo.Version, 14, false, Look.Sub, 93, 52, 280, 22);
             Add("Copy text between your Android phone and this PC: directly on the same Wi-Fi, over the internet when away.", 14, false, Look.Ink, 24, 92, 352, 44);
             Add("Developed by Mostakim Alam", 15, true, Look.Main, 24, 146, 352, 24);
-            var ok = new Btn("OK", 15, true) { Face = Look.Main, ForeColor = Look.On, Radius = 18, DialogResult = DialogResult.OK };
+            var ok = new Btn("OK", 15, true) { Face = Look.Solid, ForeColor = Look.OnSolid, Radius = 18, DialogResult = DialogResult.OK };
             ok.SetBounds(Look.S(296), Look.S(184), Look.S(80), Look.S(38));
             Controls.Add(ok);
             AcceptButton = ok; CancelButton = ok;

@@ -46,7 +46,7 @@ final class About {
         box.addView(what, Look.lp(a, -1, -2, 0, 0, 0, 0, 14));
         TextView dev = Look.text(a, "Developed by Mostakim Alam", 15, true, Look.main);
         box.addView(dev, Look.lp(a, -2, -2, 0, 0, 0, 0, 18));
-        box.addView(Look.button(a, "OK", Look.main, Look.on, 0, v -> d.dismiss()), Look.lp(a, -1, 50, 0, 0, 0, 0, 0));
+        box.addView(Look.button(a, "OK", Look.fill, Look.onFill, 0, v -> d.dismiss()), Look.lp(a, -1, 50, 0, 0, 0, 0, 0));
 
         d.setContentView(box);
         Window w = d.getWindow();

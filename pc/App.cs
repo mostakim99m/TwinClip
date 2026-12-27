@@ -334,7 +334,7 @@ namespace TwinClip
             f.Anchor = AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
             f.Box.Text = draft; f.Box.TextChanged += delegate { draft = f.Box.Text; };
             f.BackColor = Look.Bg;
-            var go = Add(f, new Btn("", 15, true) { Icon = "send", Face = Look.Main, ForeColor = Look.On, Radius = 23, AccessibleName = "Send to phone", Under = Look.Card }, 0, 6, Look.S(46), 46);
+            var go = Add(f, new Btn("", 15, true) { Icon = "send", Face = Look.Solid, ForeColor = Look.OnSolid, Radius = 23, AccessibleName = "Send to phone", Under = Look.Card }, 0, 6, Look.S(46), 46);
             using (var r = Look.Round(new RectangleF(0, 0, go.Width, go.Height), Look.S(23))) go.Region = new Region(r);
             go.Left = f.Width - Look.S(52); go.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             Action send = delegate { if (f.Box.Text.Trim().Length > 0 && SendText(f.Box.Text)) f.Box.Text = ""; f.Box.Focus(); };
@@ -403,7 +403,7 @@ namespace TwinClip
             for (int i = 0; i < 3; i++)
             {
                 string val = v[i]; bool on = store.Theme == val;
-                var b = AtRight(new Btn(n[i], 14, true) { Radius = 17, Under = Look.Card, Face = on ? Look.Main : Look.Bg, ForeColor = on ? Look.On : Look.Ink }, 68, 34);
+                var b = AtRight(new Btn(n[i], 14, true) { Radius = 17, Under = Look.Card, Face = on ? Look.Solid : Look.Bg, ForeColor = on ? Look.OnSolid : Look.Ink }, 68, 34);
                 b.Left -= Look.S(72) * (2 - i);
                 b.Click += delegate { store.Theme = val; Rebuild(); };
             }
@@ -414,7 +414,7 @@ namespace TwinClip
             Say(card, "Relay address", 14, false, 18, 50, Look.S(200), 24, Look.Sub).BackColor = Look.Card;
             var f = Add(card, new Field("https://twinclip-relay.your-name.workers.dev") { BackColor = Look.Card, Fill = Look.Bg, Radius = 18 }, 14, 78, card.Width - Look.S(28 + 82), 46);
             f.Box.BackColor = Look.Bg; f.Box.Text = store.Relay; f.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
-            var save = Add(card, new Btn("Save", 15, true) { Radius = 18, Under = Look.Card, Face = Look.Main, ForeColor = Look.On }, 0, 78, Look.S(74), 46);
+            var save = Add(card, new Btn("Save", 15, true) { Radius = 18, Under = Look.Card, Face = Look.Solid, ForeColor = Look.OnSolid }, 0, 78, Look.S(74), 46);
             save.Left = card.Width - Look.S(14) - save.Width; save.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             save.Click += delegate
             {
