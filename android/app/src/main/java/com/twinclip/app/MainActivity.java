@@ -121,7 +121,6 @@ public class MainActivity extends Activity {
         super.onResume();
         if (!theme.equals(Hub.prefs.getString("theme", "system"))) { recreate(); return; }
         Hub.screen = this::show;
-        showCrash();
         if (Hub.paired()) { LinkService.start(this); Hub.poke(); Hub.shareShortcut(); }
         if (Hub.paired()) About.firstRun(this);   // after pairing, not behind the pairing screen
         Hub.trim();
@@ -131,17 +130,6 @@ public class MainActivity extends Activity {
             Hub.set("asked", true);
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
         }
-    }
-
-    /** After a crash: what happened, with a button to copy it for the developer. */
-    private void showCrash() {
-        final String c = Hub.prefs.getString("crash", "");
-        if (c.isEmpty()) return;
-        Hub.prefs.edit().remove("crash").apply();
-        new android.app.AlertDialog.Builder(this).setTitle("TwinClip had a problem")
-                .setMessage("Copy these details and send them to the developer, so the cause can be fixed.\n\n" + (c.length() > 1500 ? c.substring(0, 1500) + "…" : c))
-                .setPositiveButton("Copy details", (d, w) -> { Hub.setClip(c); Hub.say("Copied"); })
-                .setNegativeButton("Close", null).show();
     }
 
     @Override protected void onPause() { Hub.screen = null; super.onPause(); }

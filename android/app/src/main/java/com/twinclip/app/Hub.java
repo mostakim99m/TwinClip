@@ -230,18 +230,5 @@ final class Hub {
     }
 
     static void refresh() { if (screen != null) screen.run(); }
-    /** Toasts only work on the main thread; from any other one this crashed the app. */
-    static void say(String s) {
-        if (Looper.myLooper() == Looper.getMainLooper()) Toast.makeText(app, s, Toast.LENGTH_SHORT).show();
-        else main.post(() -> Toast.makeText(app, s, Toast.LENGTH_SHORT).show());
-    }
-
-    static void keepCrash(Thread t, Throwable e) {
-        try {
-            java.io.StringWriter w = new java.io.StringWriter();
-            e.printStackTrace(new java.io.PrintWriter(w));
-            String s = "TwinClip " + About.version(app) + ", Android " + android.os.Build.VERSION.RELEASE + ", thread " + t.getName() + "\n" + w;
-            prefs.edit().putString("crash", s.length() > 6000 ? s.substring(0, 6000) : s).commit();   // commit: the process ends next
-        } catch (Throwable ignored) { }
-    }
+    static void say(String s) { Toast.makeText(app, s, Toast.LENGTH_SHORT).show(); }
 }
