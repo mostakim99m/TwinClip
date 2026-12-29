@@ -80,7 +80,19 @@ final class Link {
     }
 
     private void thread(String n, Runnable r) {
-        Thread t = new Thread(r, "twinclip-" + n);
+        // the long-running loops start again after an unexpected error instead of taking the app down
+        boolean loop = n.equals("lan") || n.equals("find") || n.equals("relay") || n.equals("tick");
+        Runnable safe = () -> {
+            while (true) {
+                try { r.run(); return; }
+                catch (RuntimeException e) {
+                    Hub.keepCrash(Thread.currentThread(), e);
+                    if (!loop || !run) return;
+                    nap(3000);
+                }
+            }
+        };
+        Thread t = new Thread(safe, "twinclip-" + n);
         t.setDaemon(true);
         t.start();
     }
