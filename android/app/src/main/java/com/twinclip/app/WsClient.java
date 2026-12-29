@@ -112,5 +112,11 @@ final class WsClient {
         }
     }
 
-    void close() { try { sock.close(); } catch (IOException ignored) { } }
+    /** Closing a TLS socket talks to the network, which Android forbids on the main thread (it crashed the app
+     *  when the screen opened while the PC was offline), so from there it is closed on a short-lived thread. */
+    void close() {
+        Runnable c = () -> { try { sock.close(); } catch (Exception ignored) { } };
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) new Thread(c, "twinclip-close").start();
+        else c.run();
+    }
 }
