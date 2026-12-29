@@ -11,6 +11,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -101,9 +102,11 @@ public class SettingsActivity extends Activity {
 
         group();
         flip("Notify when text arrives", "It is copied either way", "alert", () -> { });
-        flip("Clear history after 24 hours", "Pinned texts stay", "clear", Hub::trim);
+        flip("Clear history after 24 hours", "Pinned texts stay", "clear", () -> { Hub.trim(); build(); });
+        final boolean daily = Hub.on("clear", true);
         final int[] sizes = {25, 50, 100, 200, 500};
-        row("Keep the last", Hub.keep() + " texts. Older ones are removed, pinned texts stay.", "Change", x -> {
+        // one rule at a time: with the 24-hour clearing on, the count limit is off
+        row("Keep the last", daily ? "Off while Clear history after 24 hours is on" : Hub.keep() + " texts. Older ones are removed, pinned texts stay.", "Change", x -> {
             String[] names = new String[sizes.length];
             int at = 2;
             for (int i = 0; i < sizes.length; i++) { names[i] = sizes[i] + " texts"; if (sizes[i] == Hub.keep()) at = i; }
@@ -114,6 +117,11 @@ public class SettingsActivity extends Activity {
                 build();
             }).setNegativeButton("Cancel", null).show();
         });
+        if (daily) {
+            View keepRow = group.getChildAt(group.getChildCount() - 1);
+            keepRow.setAlpha(0.45f);
+            ((ViewGroup) keepRow).getChildAt(1).setEnabled(false);
+        }
 
         group();
         boolean over = Settings.canDrawOverlays(this);

@@ -199,7 +199,9 @@ final class Hub {
         long old = System.currentTimeMillis() - 86400000L;
         int keep = keep();
         for (int i = items.size() - 1; i >= 0; i--)
-            if (!items.get(i).pinned && (items.size() > keep || (on("clear", true) && items.get(i).at < old))) items.remove(i);
+            // one rule at a time: texts older than 24 hours when that is on (and never past 500, the largest
+            // Keep the last choice), else only the newest "keep" texts
+            if (!items.get(i).pinned && (on("clear", true) ? items.get(i).at < old || items.size() > 500 : items.size() > keep)) items.remove(i);
         save();
     }
 
